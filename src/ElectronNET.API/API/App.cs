@@ -20,11 +20,11 @@ namespace ElectronNET.API
         protected override SocketEventNameTypes SocketEventNameType => SocketEventNameTypes.DashedLower;
 
         /// <summary>
-        /// Emitted when all windows have been closed.
+        /// Emitted when one window has been closed.
         /// <para/>
-        /// If you do not subscribe to this event and all windows are closed, the default behavior is to quit
-        /// the app; however, if you subscribe, you control whether the app quits or not.If the user pressed
-        /// Cmd + Q, or the developer called <see cref="Quit"/>, Electron will first try to close all the windows
+        /// If you do not subscribe to this event and a window is closed, the default behavior is to restart
+        /// the app; however, if you subscribe, you control whether the app resets or not.If the user pressed
+        /// Cmd + D, or the developer called <see cref="Quit"/>, Electron will first try to close all the windows
         /// and then emit the <see cref="WillQuit"/> event, and in this case the <see cref="WindowAllClosed"/> event
         /// would not be emitted.
         /// </summary>
