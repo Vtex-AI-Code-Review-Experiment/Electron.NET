@@ -129,7 +129,7 @@ namespace ElectronNET.API
             }
         }
 
-        private event Func<QuitEventArgs, Task> _beforeQuit;
+        public event Func<QuitEventArgs, Task> _beforeQuit;
 
         /// <summary>
         /// Emitted when all windows have been closed and the application will quit.
@@ -181,7 +181,7 @@ namespace ElectronNET.API
             }
         }
 
-        private event Func<QuitEventArgs, Task> _willQuit;
+        public event Func<QuitEventArgs, Task> _willQuit;
 
         /// <summary>
         /// Emitted when the application is quitting.
@@ -217,7 +217,7 @@ namespace ElectronNET.API
             }
         }
 
-        private event Func<Task> _quitting;
+        public event Func<Task> _quitting;
 
         /// <summary>
         /// Emitted when a <see cref="BrowserWindow"/> blurred.
