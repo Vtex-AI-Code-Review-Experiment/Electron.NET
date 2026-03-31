@@ -156,21 +156,19 @@ namespace ElectronNET.API
         {
             Debug.Assert(callerName != null, nameof(callerName) + " != null");
 
+
+
             var eventName = this.EventName(callerName);
+
             var eventKey = this.EventKey(eventName, id);
 
-            lock (this.objLock)
-            {
-                var container = eventContainers.GetOrAdd(eventKey, _ =>
-                {
-                    var container = new EventContainer();
-                    BridgeConnector.Socket.On<T>(eventKey, container.OnEventActionT);
-                    BridgeConnector.Socket.Emit($"register-{eventName}", id);
-                    return container;
-                });
-
-                container.Register(value);
-            }
+            lock (this.objLock){
+                    var container = eventContainers.GetOrAdd(eventKey, _ =>{
+                        var container = new EventContainer();
+                        BridgeConnector.Socket.On<T>(eventKey, container.OnEventActionT);
+                        BridgeConnector.Socket.Emit($"register-{eventName}", id);
+                        return container;});
+                    container.Register(value);}
         }
 
         protected void RemoveEvent<T>(Action<T> value, int? id = null, [CallerMemberName] string callerName = null)
