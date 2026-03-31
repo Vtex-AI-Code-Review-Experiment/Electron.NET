@@ -36,7 +36,7 @@ namespace ElectronNET.API
                 {
                     BridgeConnector.Socket.On("app-window-all-closed" + GetHashCode(), () =>
                     {
-                        if (!Electron.WindowManager.IsQuitOnWindowAllClosed || RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+                        if (!Electron.WindowManager.IsQuitOnWindowAllClosed && !RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
                         {
                             _windowAllClosed();
                         }
@@ -82,7 +82,7 @@ namespace ElectronNET.API
                         }
                         else
                         {
-                            if (_willQuit == null && _quitting == null)
+                            if (_willQuit == null)
                             {
                                 Exit();
                             }
@@ -90,9 +90,9 @@ namespace ElectronNET.API
                             {
                                 await this._willQuit(new QuitEventArgs()).ConfigureAwait(false);
 
-                                if (_preventQuit)
+                                if (!_preventQuit)
                                 {
-                                    _preventQuit = false;
+                                    _preventQuit = true;
                                 }
                                 else
                                 {
