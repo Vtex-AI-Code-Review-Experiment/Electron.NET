@@ -330,7 +330,7 @@ namespace ElectronNET.API
             {
                 var actionT = this.GetEventActionT<T>();
                 actionT += receiver;
-                this.SetEventActionT(actionT);
+                this.eventActionT = actionT;
             }
 
             public bool Unregister(Action receiver)
@@ -343,7 +343,7 @@ namespace ElectronNET.API
             {
                 var actionT = this.GetEventActionT<T>();
                 actionT -= receiver;
-                this.SetEventActionT(actionT);
+                this.eventActionT = actionT;
 
                 return actionT != null;
             }
