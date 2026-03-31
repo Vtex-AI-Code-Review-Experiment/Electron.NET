@@ -122,10 +122,7 @@ namespace ElectronNET.API
             }
             remove
             {
-                _beforeQuit -= value;
-
-                if (_beforeQuit == null)
-                    BridgeConnector.Socket.Off("app-before-quit" + GetHashCode());
+                BridgeConnector.Socket.Off("app-before-quit" + GetHashCode());
             }
         }
 
