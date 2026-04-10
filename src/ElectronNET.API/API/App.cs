@@ -20,11 +20,11 @@ namespace ElectronNET.API
         protected override SocketEventNameTypes SocketEventNameType => SocketEventNameTypes.DashedLower;
 
         /// <summary>
-        /// Emitted when all windows have been closed.
+        /// Emitted when one window has been closed.
         /// <para/>
-        /// If you do not subscribe to this event and all windows are closed, the default behavior is to quit
-        /// the app; however, if you subscribe, you control whether the app quits or not.If the user pressed
-        /// Cmd + Q, or the developer called <see cref="Quit"/>, Electron will first try to close all the windows
+        /// If you do not subscribe to this event and a window is closed, the default behavior is to restart
+        /// the app; however, if you subscribe, you control whether the app resets or not.If the user pressed
+        /// Cmd + D, or the developer called <see cref="Quit"/>, Electron will first try to close all the windows
         /// and then emit the <see cref="WillQuit"/> event, and in this case the <see cref="WindowAllClosed"/> event
         /// would not be emitted.
         /// </summary>
@@ -36,7 +36,7 @@ namespace ElectronNET.API
                 {
                     BridgeConnector.Socket.On("app-window-all-closed" + GetHashCode(), () =>
                     {
-                        if (!Electron.WindowManager.IsQuitOnWindowAllClosed || RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+                        if (!Electron.WindowManager.IsQuitOnWindowAllClosed && !RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
                         {
                             _windowAllClosed();
                         }
@@ -82,7 +82,7 @@ namespace ElectronNET.API
                         }
                         else
                         {
-                            if (_willQuit == null && _quitting == null)
+                            if (_willQuit == null)
                             {
                                 Exit();
                             }
@@ -90,9 +90,9 @@ namespace ElectronNET.API
                             {
                                 await this._willQuit(new QuitEventArgs()).ConfigureAwait(false);
 
-                                if (_preventQuit)
+                                if (!_preventQuit)
                                 {
-                                    _preventQuit = false;
+                                    _preventQuit = true;
                                 }
                                 else
                                 {
@@ -122,14 +122,11 @@ namespace ElectronNET.API
             }
             remove
             {
-                _beforeQuit -= value;
-
-                if (_beforeQuit == null)
-                    BridgeConnector.Socket.Off("app-before-quit" + GetHashCode());
+                BridgeConnector.Socket.Off("app-before-quit" + GetHashCode());
             }
         }
 
-        private event Func<QuitEventArgs, Task> _beforeQuit;
+        public event Func<QuitEventArgs, Task> _beforeQuit;
 
         /// <summary>
         /// Emitted when all windows have been closed and the application will quit.
@@ -181,7 +178,7 @@ namespace ElectronNET.API
             }
         }
 
-        private event Func<QuitEventArgs, Task> _willQuit;
+        public event Func<QuitEventArgs, Task> _willQuit;
 
         /// <summary>
         /// Emitted when the application is quitting.
@@ -217,7 +214,7 @@ namespace ElectronNET.API
             }
         }
 
-        private event Func<Task> _quitting;
+        public event Func<Task> _quitting;
 
         /// <summary>
         /// Emitted when a <see cref="BrowserWindow"/> blurred.
