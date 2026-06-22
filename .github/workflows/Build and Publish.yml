@@ -18,7 +18,6 @@ jobs:
   Publish:
     needs: [Integration-Tests]
     runs-on: windows-latest
-    timeout-minutes: 10
     name: '2 / Publish'
 
     steps:
@@ -28,6 +27,7 @@ jobs:
       uses: actions/setup-dotnet@v4
       with:
         dotnet-version: |
+          5.0.x
           6.0.x
           8.0.x
           10.0.x

@@ -66,53 +66,25 @@ namespace ElectronNET.API
         protected void CallMethod0([CallerMemberName] string callerName = null)
         {
             var messageName = this.methodMessageNames.GetOrAdd(callerName, s => this.objectName + s);
-            if (this.Id >= 0)
-            {
-                BridgeConnector.Socket.Emit(messageName, this.Id);
-            }
-            else
-            {
-                BridgeConnector.Socket.Emit(messageName);
-            }
+            BridgeConnector.Socket.Emit(messageName, this.Id);
         }
 
         protected void CallMethod1(object val1, [CallerMemberName] string callerName = null)
         {
             var messageName = this.methodMessageNames.GetOrAdd(callerName, s => this.objectName + s);
-            if (this.Id >= 0)
-            {
-                BridgeConnector.Socket.Emit(messageName, this.Id, val1);
-            }
-            else
-            {
-                BridgeConnector.Socket.Emit(messageName, val1);
-            }
+            BridgeConnector.Socket.Emit(messageName, this.Id, val1);
         }
 
         protected void CallMethod2(object val1, object val2, [CallerMemberName] string callerName = null)
         {
             var messageName = this.methodMessageNames.GetOrAdd(callerName, s => this.objectName + s);
-            if (this.Id >= 0)
-            {
-                BridgeConnector.Socket.Emit(messageName, this.Id, val1, val2);
-            }
-            else
-            {
-                BridgeConnector.Socket.Emit(messageName, val1, val2);
-            }
+            BridgeConnector.Socket.Emit(messageName, this.Id, val1, val2);
         }
 
         protected void CallMethod3(object val1, object val2, object val3, [CallerMemberName] string callerName = null)
         {
             var messageName = this.methodMessageNames.GetOrAdd(callerName, s => this.objectName + s);
-            if (this.Id >= 0)
-            {
-                BridgeConnector.Socket.Emit(messageName, this.Id, val1, val2, val3);
-            }
-            else
-            {
-                BridgeConnector.Socket.Emit(messageName, val1, val2, val3);
-            }
+            BridgeConnector.Socket.Emit(messageName, this.Id, val1, val2, val3);
         }
 
         protected Task<T> InvokeAsync<T>(object arg = null, [CallerMemberName] string callerName = null)
@@ -184,21 +156,19 @@ namespace ElectronNET.API
         {
             Debug.Assert(callerName != null, nameof(callerName) + " != null");
 
+
+
             var eventName = this.EventName(callerName);
+
             var eventKey = this.EventKey(eventName, id);
 
-            lock (this.objLock)
-            {
-                var container = eventContainers.GetOrAdd(eventKey, _ =>
-                {
-                    var container = new EventContainer();
-                    BridgeConnector.Socket.On<T>(eventKey, container.OnEventActionT);
-                    BridgeConnector.Socket.Emit($"register-{eventName}", id);
-                    return container;
-                });
-
-                container.Register(value);
-            }
+            lock (this.objLock){
+                    var container = eventContainers.GetOrAdd(eventKey, _ =>{
+                        var container = new EventContainer();
+                        BridgeConnector.Socket.On<T>(eventKey, container.OnEventActionT);
+                        BridgeConnector.Socket.Emit($"register-{eventName}", id);
+                        return container;});
+                    container.Register(value);}
         }
 
         protected void RemoveEvent<T>(Action<T> value, int? id = null, [CallerMemberName] string callerName = null)
@@ -360,7 +330,7 @@ namespace ElectronNET.API
             {
                 var actionT = this.GetEventActionT<T>();
                 actionT += receiver;
-                this.SetEventActionT(actionT);
+                this.eventActionT = actionT;
             }
 
             public bool Unregister(Action receiver)
@@ -373,7 +343,7 @@ namespace ElectronNET.API
             {
                 var actionT = this.GetEventActionT<T>();
                 actionT -= receiver;
-                this.SetEventActionT(actionT);
+                this.eventActionT = actionT;
 
                 return actionT != null;
             }
